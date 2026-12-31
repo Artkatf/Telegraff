@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse Messenger — Real-Time Web App</title>
+<style>
+  :root {
+    --bg-main: #0e1621;
+    --bg-sidebar: #17212b;
+    --bg-hover: #202b36;
+    --bg-active: #2b5278;
+    --bg-msg-in: #182533;
+    --bg-msg-out: #2b5278;
+    --bg-header: #17212b;
+    --bg-input: #17212b;
+    --bg-modal: #17212b;
+    --border-color: #0e1621;
+    --text-main: #f5f5f5;
+    --text-muted: #7f91a4;
+    --accent: #5288c1;
+    --accent-bright: #64b5f6;
+    --spark-color: #ffb300;
+    --nft-grad: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+    --danger: #e53935;
+    --success: #43a047;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 3px;
+  }
+
+  /* Layout */
+  .app-container {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 340px;
+    background-color: var(--bg-sidebar);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .menu-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: 0.2s;
+  }
+  .menu-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-main);
+  }
+
+  .search-input {
+    flex: 1;
+    background: #242f3d;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .search-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .account-switcher {
+    background: #202b36;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .account-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+  }
+
+  .switch-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .switch-btn:hover {
+    opacity: 0.9;
+  }
+
+  .wallet-bar {
+    padding: 10px 16px;
+    background: rgba(255, 179, 0, 0.08);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .spark-balance {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--spark-color);
+    font-size: 15px;
+  }
+
+  .wallet-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-small {
+    background: #242f3d;
+    color: var(--text-main);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-small:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .chat-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: 0.15s;
+    position: relative;
+  }
+  .chat-item:hover {
+    background: var(--bg-hover);
+  }
+  .chat-item.active {
+    background: var(--bg-active);
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .online-dot {
+    width: 12px;
+    height: 12px;
+    background: var(--success);
+    border: 2px solid var(--bg-sidebar);
+    border-radius: 50%;
+    position: absolute;
+    bottom: 1px;
+    right: 1px;
+  }
+
+  .chat-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .chat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .chat-name {
+    font-weight: 600;
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .verified-badge {
+    color: var(--accent-bright);
+    font-size: 14px;
+  }
+
+  .chat-time {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .chat-item.active .chat-time {
+    color: rgba(255,255,255,0.8);
+  }
+
+  .chat-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chat-preview {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-item.active .chat-preview {
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* Main Chat Area */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-main);
+    background-image: radial-gradient(rgba(82, 136, 193, 0.08) 1px, transparent 0);
+    background-size: 24px 24px;
+    position: relative;
+  }
+
+  .chat-header {
+    height: 60px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .header-title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .header-status {
+    font-size: 13px;
+    color: var(--accent-bright);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .action-btn {
+    background: #202b36;
+    border: none;
+    color: var(--text-main);
+    padding: 8px 14px;
+    border-radius: 18px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.2s;
+  }
+  .action-btn:hover {
+    background: var(--accent);
+  }
+
+  /* Messages Container */
+  .messages-box {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .msg-row {
+    display: flex;
+    flex-direction: column;
+    max-width: 68%;
+  }
+  .msg-row.in {
+    align-self: flex-start;
+  }
+  .msg-row.out {
+    align-self: flex-end;
+  }
+
+  .msg-bubble {
+    padding: 9px 14px;
+    border-radius: 14px;
+    font-size: 14.5px;
+    line-height: 1.4;
+    position: relative;
+    word-wrap: break-word;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  }
+
+  .msg-row.in .msg-bubble {
+    background: var(--bg-msg-in);
+    border-bottom-left-radius: 4px;
+  }
+  .msg-row.out .msg-bubble {
+    background: var(--bg-msg-out);
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    margin-top: 4px;
+  }
+
+  /* Special NFT & Spark Cards in Chat */
+  .gift-card {
+    background: var(--nft-grad);
+    border-radius: 14px;
+    padding: 14px;
+    text-align: center;
+    color: #fff;
+    min-width: 220px;
+    margin-bottom: 4px;
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+  .gift-emoji {
+    font-size: 48px;
+    margin-bottom: 6px;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+  }
+  .gift-title {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .gift-tag {
+    display: inline-block;
+    background: rgba(0,0,0,0.35);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .spark-transfer-card {
+    background: linear-gradient(135deg, #f57c00 0%, #ffb300 100%);
+    color: #111;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 700;
+    text-align: center;
+    min-width: 190px;
+  }
+
+  /* Reactions */
+  .reactions-bar {
+    display: flex;
+    gap: 4px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+  }
+  .reaction-pill {
+    background: rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 2px 7px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .reaction-pill:hover {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* Input Area */
+  .input-area {
+    background: var(--bg-input);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: 0.2s;
+  }
+  .icon-btn:hover {
+    color: var(--accent-bright);
+    transform: scale(1.1);
+  }
+
+  .msg-input {
+    flex: 1;
+    background: #242f3d;
+    border: none;
+    border-radius: 20px;
+    padding: 11px 18px;
+    color: var(--text-main);
+    font-size: 15px;
+    outline: none;
+  }
+
+  .send-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+  }
+  .send-btn:hover {
+    background: var(--accent-bright);
+  }
+
+  /* Modals */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-modal);
+    width: 440px;
+    max-width: 92vw;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+
+  .modal-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 17px;
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+  }
+
+  .modal-body {
+    padding: 20px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
+
+  .grid-items {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .store-card {
+    background: #202b36;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .store-card:hover {
+    border-color: var(--accent-bright);
+    transform: translateY(-2px);
+  }
+
+  .store-emoji {
+    font-size: 36px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .store-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .store-price {
+    color: var(--spark-color);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .nft-inventory-item {
+    background: #202b36;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    border: 1px solid rgba(100, 181, 246, 0.2);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #242f3d;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+
+  .realtime-banner {
+    background: rgba(67, 160, 71, 0.15);
+    color: #81c784;
+    font-size: 12px;
+    text-align: center;
+    padding: 6px;
+    border-bottom: 1px solid rgba(67, 160, 71, 0.25);
+  }
+
+  @media (max-width: 720px) {
+    .sidebar {
+      width: 100%;
+    }
+    .chat-area {
+      display: none;
+    }
+    .app-container.chat-open .sidebar {
+      display: none;
+    }
+    .app-container.chat-open .chat-area {
+      display: flex;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar">
+    <div class="realtime-banner">
+      ⚡ Real-Time активен: откройте файл во 2-й вкладке для живого чата
+    </div>
+
+    <div class="account-switcher">
+      <div class="account-badge">
+        <span>👤 Вы:</span>
+        <strong id="currentUserName">Алекс</strong>
+      </div>
+      <button class="switch-btn" onclick="switchAccount()">Сменить аккаунт</button>
+    </div>
+
+    <div class="wallet-bar">
+      <div class="spark-balance">
+        <span>✨</span>
+        <span id="balanceDisplay">500</span> Искр
+      </div>
+      <div class="wallet-actions">
+        <button class="btn-small" onclick="openModal('buySparksModal')">+ Купить</button>
+        <button class="btn-small" onclick="openModal('profileModal')">🎒 Мои NFT (<span id="nftCountBadge">0</span>)</button>
+      </div>
+    </div>
+
+    <div class="sidebar-header">
+      <button class="menu-btn" onclick="openModal('profileModal')" title="Профиль и коллекция">☰</button>
+      <input type="text" class="search-input" id="searchInput" placeholder="Поиск чатов..." oninput="renderChatList()">
+    </div>
+
+    <div class="chat-list" id="chatList"></div>
+  </div>
+
+  <!-- RIGHT CHAT AREA -->
+  <div class="chat-area">
+    <div class="chat-header">
+      <div class="header-user" onclick="openModal('profileModal')">
+        <button class="menu-btn" id="backBtn" style="display:none;" onclick="closeMobileChat(event)">←</button>
+        <div class="avatar" id="activeChatAvatar" style="background:#2b5278;">М</div>
+        <div>
+          <div class="header-title" id="activeChatName">Макс (2-я вкладка)</div>
+          <div class="header-status" id="activeChatStatus">в сети • готов к переписке</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="action-btn" onclick="openModal('giftModal')">🎁 Подарить NFT</button>
+        <button class="action-btn" onclick="sendSparksPrompt()">✨ Перевести Искры</button>
+      </div>
+    </div>
+
+    <div class="messages-box" id="messagesBox"></div>
+
+    <div class="input-area">
+      <button class="icon-btn" onclick="sendQuickSticker()" title="Быстрый стикер">🎭</button>
+      <button class="icon-btn" onclick="openModal('giftModal')" title="Отправить NFT подарок">💎</button>
+      <input type="text" class="msg-input" id="msgInput" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: BUY SPARKS -->
+<div class="modal-overlay" id="buySparksModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>✨ Пополнение Искр (Валюта Pulse)</span>
+      <button class="close-modal" onclick="closeModal('buySparksModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+        Искры — внутренняя валюта мессенджера Pulse. Используйте их для покупки редких NFT-подарков и переводов друзьям.
+      </p>
+      <div class="grid-items">
+        <div class="store-card" onclick="buySparks(100, '99 ₽')">
+          <span class="store-emoji">✨</span>
+          <div class="store-name">100 Искр</div>
+          <div class="store-price">99 ₽ (Демо)</div>
+        </div>
+        <div class="store-card" onclick="buySparks(500, '449 ₽')">
+          <span class="store-emoji">🌟</span>
+          <div class="store-name">500 Искр</div>
+          <div class="store-price">449 ₽ (Демо)</div>
+        </div>
+        <div class="store-card" onclick="buySparks(1500, '1 190 ₽')">
+          <span class="store-emoji">💫</span>
+          <div class="store-name">1 500 Искр</div>
+          <div class="store-price">1 190 ₽ (Демо)</div>
+        </div>
+        <div class="store-card" onclick="buySparks(5000, '3 490 ₽')">
+          <span class="store-emoji">👑</span>
+          <div class="store-name">5 000 Искр</div>
+          <div class="store-price">3 490 ₽ (Демо)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NFT STORE & SEND GIFT -->
+<div class="modal-overlay" id="giftModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>🎁 Магазин NFT-подарков</span>
+      <button class="close-modal" onclick="closeModal('giftModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">
+        Выберите коллекционный NFT-подарок. Он будет отправлен в текущий чат и закреплён в коллекции получателя с уникальным серийным номером.
+      </p>
+      <div class="grid-items" id="nftStoreGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: PROFILE & NFT COLLECTION -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>👤 Профиль и коллекция NFT</span>
+      <button class="close-modal" onclick="closeModal('profileModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+        <div class="avatar" id="profileAvatar" style="width:60px; height:60px; font-size:24px; background:#2b5278;">А</div>
+        <div>
+          <h3 id="profileName">Алекс</h3>
+          <div style="color:var(--accent-bright); font-size:13px;" id="profileHandle">@alex_pulse</div>
+          <div style="color:var(--spark-color); font-size:13px; margin-top:4px;">Баланс: <strong id="profileSparks">500</strong> ✨</div>
+        </div>
+      </div>
+
+      <h4 style="margin-bottom:10px; font-size:15px;">💎 Мои NFT-подарки (можно передарить или обменять на Искры)</h4>
+      <div id="myNftList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Уведомление</div>
+
+<script>
+  // --- REAL-TIME SYNC CHANNEL ---
+  const channel = new BroadcastChannel('pulse_messenger_realtime_v1');
+
+  // --- INITIAL DATA ---
+  const NFT_CATALOG = [
+    { id: 'nft_cyber_cat', name: 'Кибер-Кот #NFT', emoji: '🐱‍💻', price: 150, rarity: 'Rare' },
+    { id: 'nft_crystal_rose', name: 'Хрустальная Роза', emoji: '🌹', price: 250, rarity: 'Epic' },
+    { id: 'nft_golden_rocket', name: 'Звёздный Шаттл', emoji: '🚀', price: 400, rarity: 'Legendary' },
+    { id: 'nft_neon_crown', name: 'Неоновая Корона', emoji: '👑', price: 750, rarity: 'Mythic' },
+    { id: 'nft_plasma_heart', name: 'Плазменное Сердце', emoji: '💜', price: 100, rarity: 'Common' },
+    { id: 'nft_astronaut', name: 'Космонавт Pulse', emoji: '🧑‍🚀', price: 500, rarity: 'Legendary' }
+  ];
+
+  const DEFAULT_STATE = {
+    users: {
+      alex: {
+        id: 'alex',
+        name: 'Алекс',
+        handle: '@alex_pulse',
+        color: '#2b5278',
+        sparks: 600,
+        nfts: [
+          { uid: 'NFT-1042', name: 'Кибер-Кот #NFT', emoji: '🐱‍💻', rarity: 'Rare', value: 150 }
+        ]
+      },
+      max: {
+        id: 'max',
+        name: 'Макс',
+        handle: '@max_dev',
+        color: '#8e24aa',
+        sparks: 450,
+        nfts: [
+          { uid: 'NFT-8821', name: 'Хрустальная Роза', emoji: '🌹', rarity: 'Epic', value: 250 }
+        ]
+      }
+    },
+    chats: {
+      direct_alex_max: {
+        id: 'direct_alex_max',
+        type: 'p2p',
+        participants: ['alex', 'max'],
+        messages: [
+          {
+            id: 1,
+            sender: 'max',
+            text: 'Привет! Открой этот HTML-файл во второй вкладке браузера и нажми «Сменить аккаунт» на Макса — сможем переписываться в реальном времени!',
+            time: '12:00',
+            reactions: ['🔥']
+          }
+        ]
+      },
+      pulse_news: {
+        id: 'pulse_news',
+        type: 'channel',
+        title: 'Pulse Official',
+        avatar: '⚡',
+        color: '#0288d1',
+        verified: true,
+        status: 'официальный канал • 128K подписчиков',
+        messages: [
+          {
+            id: 101,
+            sender: 'channel',
+            text: 'Добро пожаловать в Pulse! Покупайте Искры ✨, отправляйте друзьям коллекционные NFT-подарки и общайтесь мгновенно.',
+            time: '10:30',
+            reactions: ['❤️', '🚀']
+          }
+        ]
+      },
+      ai_assistant: {
+        id: 'ai_assistant',
+        type: 'bot',
+        title: 'Pulse Бот-Помощник',
+        avatar: '🤖',
+        color: '#00897b',
+        verified: true,
+        status: 'бот • отвечает мгновенно',
+        messages: [
+          {
+            id: 201,
+            sender: 'bot',
+            text: 'Привет! Я тестовый бот. Напиши мне что-нибудь или подари NFT, и я сразу отвечу!',
+            time: '11:15',
+            reactions: []
+          }
+        ]
+      }
+    }
+  };
+
+  // Load or init shared database in localStorage
+  function loadDB() {
+    const raw = localStorage.getItem('pulse_db_v1');
+    if (!raw) {
+      localStorage.setItem('pulse_db_v1', JSON.stringify(DEFAULT_STATE));
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+    return JSON.parse(raw);
+  }
+
+  function saveDB(db) {
+    localStorage.setItem('pulse_db_v1', JSON.stringify(db));
+    channel.postMessage({ type: 'SYNC_DB' });
+  }
+
+  // Per-tab active session user ('alex' or 'max')
+  let currentUserId = sessionStorage.getItem('pulse_tab_user') || 'alex';
+  let activeChatId = 'direct_alex_max';
+
+  // Listen for real-time updates from other tabs
+  channel.onmessage = (event) => {
+    if (event.data && event.data.type === 'SYNC_DB') {
+      renderAll();
+    }
+  };
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'pulse_db_v1') {
+      renderAll();
+    }
+  });
+
+  // --- ACCOUNT SWITCHING ---
+  function switchAccount() {
+    currentUserId = currentUserId === 'alex' ? 'max' : 'alex';
+    sessionStorage.setItem('pulse_tab_user', currentUserId);
+    showToast(`Вы вошли как ${loadDB().users[currentUserId].name}`);
+    renderAll();
+  }
+
+  // --- UI RENDERING ---
+  function renderAll() {
+    const db = loadDB();
+    const me = db.users[currentUserId];
+
+    document.getElementById('currentUserName').textContent = me.name;
+    document.getElementById('balanceDisplay').textContent = me.sparks;
+    document.getElementById('nftCountBadge').textContent = me.nfts.length;
+
+    renderChatList();
+    renderActiveChat();
+    renderNftStore();
+    renderProfile();
+  }
+
+  function getChatMeta(chat, db) {
+    if (chat.type === 'p2p') {
+      const otherId = chat.participants.find(id => id !== currentUserId) || currentUserId;
+      const otherUser = db.users[otherId];
+      return {
+        title: `${otherUser.name} (2-я вкладка)`,
+        avatar: otherUser.name[0],
+        color: otherUser.color,
+        status: 'в сети • Live-чат между вкладками',
+        online: true,
+        verified: false
+      };
+    }
+    return {
+      title: chat.title,
+      avatar: chat.avatar,
+      color: chat.color,
+      status: chat.status,
+      online: false,
+      verified: chat.verified
+    };
+  }
+
+  function renderChatList() {
+    const db = loadDB();
+    const listEl = document.getElementById('chatList');
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    listEl.innerHTML = '';
+
+    Object.values(db.chats).forEach(chat => {
+      const meta = getChatMeta(chat, db);
+      if (query && !meta.title.toLowerCase().includes(query)) return;
+
+      const lastMsg = chat.messages[chat.messages.length - 1];
+      let previewText = 'Нет сообщений';
+      let lastTime = '';
+
+      if (lastMsg) {
+        lastTime = lastMsg.time;
+        if (lastMsg.nft) previewText = `🎁 NFT-подарок: ${lastMsg.nft.name}`;
+        else if (lastMsg.sparkTransfer) previewText = `✨ Перевод: ${lastMsg.sparkTransfer} Искр`;
+        else previewText = lastMsg.text;
+      }
+
+      const item = document.createElement('div');
+      item.className = `chat-item ${chat.id === activeChatId ? 'active' : ''}`;
+      item.onclick = () => {
+        activeChatId = chat.id;
+        document.getElementById('appContainer').classList.add('chat-open');
+        if (window.innerWidth <= 720) {
+          document.getElementById('backBtn').style.display = 'inline-block';
+        }
+        renderAll();
+      };
+
+      item.innerHTML = `
+        <div class="avatar" style="background:${meta.color}">
+          ${meta.avatar}
+          ${meta.online ? '<span class="online-dot"></span>' : ''}
+        </div>
+        <div class="chat-info">
+          <div class="chat-top">
+            <div class="chat-name">
+              ${meta.title}
+              ${meta.verified ? '<span class="verified-badge">✔</span>' : ''}
+            </div>
+            <div class="chat-time">${lastTime}</div>
+          </div>
+          <div class="chat-bottom">
+            <div class="chat-preview">${previewText}</div>
+          </div>
+        </div>
+      `;
+      listEl.appendChild(item);
+    });
+  }
+
+  function closeMobileChat(e) {
+    e.stopPropagation();
+    document.getElementById('appContainer').classList.remove('chat-open');
+  }
+
+  function renderActiveChat() {
+    const db = loadDB();
+    const chat = db.chats[activeChatId];
+    if (!chat) return;
+
+    const meta = getChatMeta(chat, db);
+    const avatarEl = document.getElementById('activeChatAvatar');
+    avatarEl.textContent = meta.avatar;
+    avatarEl.style.background = meta.color;
+    document.getElementById('activeChatName').textContent = meta.title;
+    document.getElementById('activeChatStatus').textContent = meta.status;
+
+    const box = document.getElementById('messagesBox');
+    box.innerHTML = '';
+
+    chat.messages.forEach(msg => {
+      const isOut = msg.sender === currentUserId;
+      const row = document.createElement('div');
+      row.className = `msg-row ${isOut ? 'out' : 'in'}`;
+
+      let contentHtml = '';
+      if (msg.nft) {
+        contentHtml += `
+          <div class="gift-card">
+            <span class="gift-emoji">${msg.nft.emoji}</span>
+            <div class="gift-title">${msg.nft.name}</div>
+            <div class="gift-tag">${msg.nft.rarity} • ${msg.nft.uid}</div>
+          </div>
+        `;
+      }
+      if (msg.sparkTransfer) {
+        contentHtml += `
+          <div class="spark-transfer-card">
+            ✨ Перевод: +${msg.sparkTransfer} Искр
+          </div>
+        `;
+      }
+      if (msg.text) {
+        contentHtml += `<div>${escapeHtml(msg.text)}</div>`;
+      }
+
+      const reactionsHtml = (msg.reactions || []).map(r =>
+        `<span class="reaction-pill" onclick="toggleReaction(${msg.id}, '${r}')">${r}</span>`
+      ).join('');
+
+      row.innerHTML = `
+        <div class="msg-bubble" ondblclick="toggleReaction(${msg.id}, '❤️')">
+          ${contentHtml}
+          <div class="msg-meta">
+            <span>${msg.time}</span>
+            ${isOut ? '<span>✓✓</span>' : ''}
+          </div>
+        </div>
+        <div class="reactions-bar">${reactionsHtml}</div>
+      `;
+      box.appendChild(row);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // --- MESSAGING ---
+  function getCurrentTime() {
+    const now = new Date();
+    return now.toTimeString().slice(0, 5);
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('msgInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const db = loadDB();
+    const chat = db.chats[activeChatId];
+
+    if (chat.type === 'channel') {
+      showToast('В официальный канал могут писать только администраторы');
+      return;
+    }
+
+    chat.messages.push({
+      id: Date.now(),
+      sender: currentUserId,
+      text: text,
+      time: getCurrentTime(),
+      reactions: []
+    });
+
+    input.value = '';
+    saveDB(db);
+    renderAll();
+
+    if (chat.type === 'bot') {
+      setTimeout(() => botAutoReply(text), 600);
+    }
+  }
+
+  function sendQuickSticker() {
+    const stickers = ['🚀 К звёздам!', '💎 Холд NFT!', '🔥 Топ мессенджер!', '✨ Лови Искру!'];
+    const randomSticker = stickers[Math.floor(Math.random() * stickers.length)];
+    document.getElementById('msgInput').value = randomSticker;
+    sendMessage();
+  }
+
+  function botAutoReply(userText) {
+    const db = loadDB();
+    const chat = db.chats['ai_assistant'];
+    let reply = 'Принято! Открой этот файл во второй вкладке браузера, чтобы протестировать чат между двумя живыми аккаунтами.';
+
+    if (userText.toLowerCase().includes('nft') || userText.toLowerCase().includes('нфт')) {
+      reply = 'Нажми на кнопку «🎁 Подарить NFT» в шапке чата, чтобы купить коллекционный подарок за Искры!';
+    } else if (userText.toLowerCase().includes('искр')) {
+      reply = 'Пополнить баланс Искр ✨ можно кнопкой «+ Купить» в левой панели.';
+    }
+
+    chat.messages.push({
+      id: Date.now(),
+      sender: 'bot',
+      text: reply,
+      time: getCurrentTime(),
+      reactions: []
+    });
+    saveDB(db);
+    renderAll();
+  }
+
+  function toggleReaction(msgId, emoji) {
+    const db = loadDB();
+    const chat = db.chats[activeChatId];
+    const msg = chat.messages.find(m => m.id === msgId);
+    if (!msg) return;
+
+    if (!msg.reactions) msg.reactions = [];
+    const idx = msg.reactions.indexOf(emoji);
+    if (idx > -1) msg.reactions.splice(idx, 1);
+    else msg.reactions.push(emoji);
+
+    saveDB(db);
+    renderAll();
+  }
+
+  // --- SPARKS & NFT ECONOMY ---
+  function buySparks(amount, priceLabel) {
+    const db = loadDB();
+    db.users[currentUserId].sparks += amount;
+    saveDB(db);
+    closeModal('buySparksModal');
+    renderAll();
+    showToast(`Зачислено +${amount} ✨ Искр (${priceLabel})`);
+  }
+
+  function sendSparksPrompt() {
+    const db = loadDB();
+    const chat = db.chats[activeChatId];
+    if (chat.type !== 'p2p') {
+      showToast('Перевод Искр доступен только в личных чатах');
+      return;
+    }
+
+    const amountStr = prompt('Сколько Искр ✨ перевести собеседнику?', '50');
+    if (!amountStr) return;
+    const amount = parseInt(amountStr, 10);
+
+    if (isNaN(amount) || amount <= 0) {
+      showToast('Введите корректную сумму');
+      return;
+    }
+
+    const me = db.users[currentUserId];
+    if (me.sparks < amount) {
+      showToast('Недостаточно Искр! Пополните баланс.');
+      return;
+    }
+
+    const otherId = chat.participants.find(id => id !== currentUserId);
+    me.sparks -= amount;
+    db.users[otherId].sparks += amount;
+
+    chat.messages.push({
+      id: Date.now(),
+      sender: currentUserId,
+      sparkTransfer: amount,
+      text: '',
+      time: getCurrentTime(),
+      reactions: ['⚡']
+    });
+
+    saveDB(db);
+    renderAll();
+    showToast(`Вы перевели ${amount} ✨ Искр!`);
+  }
+
+  function renderNftStore() {
+    const grid = document.getElementById('nftStoreGrid');
+    grid.innerHTML = '';
+
+    NFT_CATALOG.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'store-card';
+      card.onclick = () => buyAndSendNft(item.id);
+      card.innerHTML = `
+        <span class="store-emoji">${item.emoji}</span>
+        <div class="store-name">${item.name}</div>
+        <div style="font-size:11px; color:var(--accent-bright); margin-bottom:4px;">${item.rarity}</div>
+        <div class="store-price">${item.price} ✨</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function buyAndSendNft(nftId) {
+    const db = loadDB();
+    const me = db.users[currentUserId];
+    const item = NFT_CATALOG.find(i => i.id === nftId);
+    const chat = db.chats[activeChatId];
+
+    if (chat.type === 'channel') {
+      showToast('Нельзя отправить подарок в канал');
+      return;
+    }
+
+    if (me.sparks < item.price) {
+      showToast('Недостаточно Искр ✨ для покупки этого NFT');
+      return;
+    }
+
+    me.sparks -= item.price;
+
+    const mintedNft = {
+      uid: 'NFT-' + Math.floor(1000 + Math.random() * 9000),
+      name: item.name,
+      emoji: item.emoji,
+      rarity: item.rarity,
+      value: item.price
+    };
+
+    if (chat.type === 'p2p') {
+      const otherId = chat.participants.find(id => id !== currentUserId);
+      db.users[otherId].nfts.push(mintedNft);
+    }
+
+    chat.messages.push({
+      id: Date.now(),
+      sender: currentUserId,
+      nft: mintedNft,
+      text: `Подарок отправлен! (${mintedNft.uid})`,
+      time: getCurrentTime(),
+      reactions: ['💎']
+    });
+
+    saveDB(db);
+    closeModal('giftModal');
+    renderAll();
+    showToast(`NFT «${item.name}» отправлен в чат!`);
+
+    if (chat.type === 'bot') {
+      setTimeout(() => {
+        const db2 = loadDB();
+        db2.chats['ai_assistant'].messages.push({
+          id: Date.now(),
+          sender: 'bot',
+          text: `Вау, спасибо за коллекционный ${item.name} (${mintedNft.uid})! 😍`,
+          time: getCurrentTime(),
+          reactions: []
+        });
+        saveDB(db2);
+        renderAll();
+      }, 700);
+    }
+  }
+
+  function renderProfile() {
+    const db = loadDB();
+    const me = db.users[currentUserId];
+
+    document.getElementById('profileAvatar').textContent = me.name[0];
+    document.getElementById('profileAvatar').style.background = me.color;
+    document.getElementById('profileName').textContent = me.name;
+    document.getElementById('profileHandle').textContent = me.handle;
+    document.getElementById('profileSparks').textContent = me.sparks;
+
+    const list = document.getElementById('myNftList');
+    if (me.nfts.length === 0) {
+      list.innerHTML = '<div style="color:var(--text-muted); font-size:13px;">У вас пока нет NFT-подарков. Купите их в магазине!</div>';
+      return;
+    }
+
+    list.innerHTML = '';
+    me.nfts.forEach((nft, index) => {
+      const sellValue = Math.floor(nft.value * 0.8);
+      const row = document.createElement('div');
+      row.className = 'nft-inventory-item';
+      row.innerHTML = `
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="font-size:28px;">${nft.emoji}</span>
+          <div>
+            <div style="font-weight:600; font-size:14px;">${nft.name}</div>
+            <div style="font-size:11px; color:var(--accent-bright);">${nft.rarity} • ${nft.uid}</div>
+          </div>
+        </div>
+        <button class="btn-small" onclick="convertNftToSparks(${index})">Обменять на ${sellValue} ✨</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function convertNftToSparks(index) {
+    const db = loadDB();
+    const me = db.users[currentUserId];
+    const nft = me.nfts[index];
+    if (!nft) return;
+
+    const refund = Math.floor(nft.value * 0.8);
+    me.nfts.splice(index, 1);
+    me.sparks += refund;
+    saveDB(db);
+    renderAll();
+    showToast(`NFT обменян на ${refund} ✨ Искр`);
+  }
+
+  // --- HELPERS ---
+  function openModal(id) {
+    renderAll();
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Start app
+  renderAll();
+</script>
+</body>
+</html>
